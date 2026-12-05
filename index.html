@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pozitiv Psixologiya Mərkəzi — İlkin konsultasiya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="intro-closed.jpg">
+<link rel="preload" as="image" href="walk.png">
+<style>
+:root{--teal:#0097a7;--teal-d:#007a88;--gray:#8a8a8a;--sun:#f59e0b;--ink:#23323a}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Nunito',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:#dfeef0}
+
+.brand{position:fixed;top:12px;left:12px;z-index:50;background:#fff;border-radius:16px;padding:6px 10px;box-shadow:0 4px 16px rgba(0,60,70,.18)}
+.brand img{height:54px;width:auto;display:block}
+
+.screen{position:fixed;inset:0;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility .9s;overflow:hidden}
+.screen.active{opacity:1;visibility:visible}
+
+.btn{font-family:inherit;font-weight:800;font-size:clamp(16px,2vw,20px);border:0;border-radius:999px;padding:15px 34px;color:#fff;background:var(--teal);box-shadow:0 8px 20px rgba(0,120,136,.35);cursor:pointer;transition:transform .15s,background .2s}
+.btn:hover{background:var(--teal-d);transform:translateY(-2px)}
+.btn.sun{background:var(--sun);box-shadow:0 8px 20px rgba(245,158,11,.45)}
+
+/* ---- walking sprite (6 frames) ---- */
+.sprite{position:absolute;left:0;top:0;width:var(--ww);height:var(--wh);background:url(walk.png) 0 0/600% 100% no-repeat;transform-origin:50% 100%;animation:walk .8s steps(6) infinite;animation-play-state:paused;filter:drop-shadow(0 6px 5px rgba(0,0,0,.25))}
+.sprite.walking{animation-play-state:running}
+@keyframes walk{to{background-position:120% 0}}
+
+/* ---- 1. INTRO ---- */
+#intro{background:#9fc7cf}
+#stage{position:absolute;overflow:hidden}
+#stage img.bg{position:absolute;inset:0;width:100%;height:100%;display:block;transition:opacity 1s}
+#stage img.open{opacity:0}
+#stage.opened img.open{opacity:1}
+#walker{transition:transform var(--walkT,7s) linear,opacity 1.4s ease-in}
+#walker.enter{transition:transform 1.8s ease-in-out,opacity 1.8s ease-in}
+.sign{position:absolute;left:84.6%;top:37%;transform:translate(-50%,-50%);font-family:inherit;font-weight:800;font-size:calc(var(--H)*.021);line-height:1.2;color:var(--teal-d);background:rgba(255,255,255,.96);border:3px solid var(--sun);border-radius:999px;padding:.55em 1.1em;box-shadow:0 8px 22px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .8s;max-width:22%;text-align:center}
+.sign.show{opacity:1;pointer-events:auto;animation:pulse 1.7s ease-in-out infinite}
+@keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.07)}}
+.head{position:absolute;top:14vh;left:max(16px,4vw);z-index:5;max-width:min(520px,88vw);background:rgba(255,255,255,.82);backdrop-filter:blur(6px);border-radius:22px;padding:18px 24px;box-shadow:0 10px 30px rgba(0,60,70,.2)}
+.head h1{font-size:clamp(22px,3.2vw,40px);font-weight:800;color:var(--teal-d);line-height:1.1}
+.head p{margin-top:8px;font-size:clamp(14px,1.6vw,19px);color:#42616a;font-weight:600}
+#enterBtn{position:absolute;left:50%;bottom:4vh;z-index:6;transform:translateX(-50%);opacity:0;pointer-events:none;transition:opacity .6s}
+#enterBtn.show{opacity:1;pointer-events:auto}
+#enterBtn:hover{transform:translateX(-50%) translateY(-2px)}
+
+/* ---- 2. ROOM ---- */
+#room{background:#000 url(room.jpg) center/cover no-repeat}
+#room::before{content:"";position:absolute;inset:0;background:rgba(255,248,235,.35)}
+.panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,90vw);background:rgba(255,255,255,.93);border-radius:28px;padding:34px 30px;text-align:center;box-shadow:0 20px 50px rgba(0,50,60,.28)}
+.panel h2{font-size:clamp(24px,3.4vw,36px);color:var(--teal-d);font-weight:800}
+.panel p{margin:12px 0 24px;font-size:clamp(16px,1.9vw,19px);line-height:1.5;color:#4a5a60}
+
+/* ---- 3. QUIZ ribbon ---- */
+#quiz{background:#7aa84b}
+.ribbon{position:absolute;top:0;left:0;height:100%;display:flex;transition:transform 2.2s cubic-bezier(.6,.05,.35,1)}
+.tile{width:100vw;height:100%;flex:none;background:url(park.jpg) center bottom/cover no-repeat}
+.tile.m{transform:scaleX(-1)}
+.hero{position:absolute;z-index:5}
+.qcard{position:absolute;left:50%;top:6vh;transform:translateX(-50%);width:min(660px,92vw);background:rgba(255,255,255,.95);border-radius:26px;padding:24px 26px 22px;box-shadow:0 16px 44px rgba(0,50,60,.3);z-index:10;transition:opacity .45s,transform .45s}
+.qcard.out{opacity:0;transform:translateX(-50%) translateY(14px)}
+.qmeta{font-weight:800;font-size:14px;letter-spacing:.06em;color:var(--gray);text-transform:uppercase}
+.bar{height:8px;background:#e6eef0;border-radius:99px;margin:8px 0 16px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),#4dd0e1);border-radius:99px;transition:width .6s}
+.qtext{font-size:clamp(19px,2.6vw,26px);font-weight:800;line-height:1.3;margin-bottom:16px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.opt{font-family:inherit;font-weight:700;font-size:16px;padding:13px 10px;border-radius:14px;border:2px solid #cfe7eb;background:#fff;color:var(--ink);cursor:pointer;transition:all .15s}
+.opt:hover{border-color:var(--teal);background:#e9fafc;transform:translateY(-2px)}
+.opt.sel{background:var(--teal);border-color:var(--teal);color:#fff}
+.qcard.end{text-align:center;padding:32px 26px}
+.qcard.end h2{color:var(--teal-d);font-size:clamp(24px,3.2vw,34px);font-weight:800}
+.qcard.end p{margin:12px 0 22px;line-height:1.5;color:#4a5a60}
+
+@media (max-width:600px){.brand img{height:42px}.qcard{top:9vh;padding:18px 16px}.opts{grid-template-columns:1fr 1fr}.head{top:11vh;padding:14px 18px}.sign{max-width:34%}}
+@media (prefers-reduced-motion:reduce){.ribbon{transition-duration:.01s}}
+</style>
+</head>
+<body>
+
+<div class="brand"><img src="logo.jpg" alt="Positive Psychology Center"></div>
+
+<!-- 1. INTRO -->
+<section id="intro" class="screen active">
+  <div id="stage">
+    <img class="bg" src="intro-closed.jpg" alt="Pozitiv Psixologiya Mərkəzi binası">
+    <img class="bg open" src="intro-open.jpg" alt="">
+    <div class="sprite" id="walker" role="img" aria-label="Valideyn və uşaq mərkəzə gedir"></div>
+    <button class="sign" id="doorSign">İlkin konsultasiya üçün daxil olun</button>
+  </div>
+  <div class="head">
+    <h1>Pozitiv Psixologiya Mərkəzi</h1>
+    <p>Övladınızın xoşbəxt gələcəyi buradan başlayır</p>
+  </div>
+  <button class="btn sun" id="enterBtn">Daxil ol →</button>
+</section>
+
+<!-- 2. ROOM -->
+<section id="room" class="screen">
+  <div class="panel">
+    <h2>Xoş gəlmisiniz!</h2>
+    <p>Bir neçə qısa sual vasitəsilə ilkin konsultasiyaya başlayaq.</p>
+    <button class="btn" id="startBtn">Konsultasiyaya başla</button>
+  </div>
+</section>
+
+<!-- 3. QUIZ -->
+<section id="quiz" class="screen">
+  <div class="ribbon" id="ribbon"></div>
+  <div class="hero sprite" id="hero"></div>
+  <div class="qcard" id="qcard"></div>
+</section>
+
+<script>
+/* ---------- data (placeholder questions) ---------- */
+const OPTIONS=['Heç vaxt','Nadir hallarda','Bəzən','Tez-tez','Həmişə'];
+const QUESTIONS=[
+  {t:'Övladınız son vaxtlar yuxuya getməkdə çətinlik çəkirmi?',o:OPTIONS},
+  {t:'Övladınız yaşıdları ilə ünsiyyətdə özünü rahat hiss edirmi?',o:OPTIONS}
+];
+const N=QUESTIONS.length, SCENES=N+1;
+const answers=[];
+const $=s=>document.querySelector(s);
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id))}
+
+const IMG_W=1672, IMG_H=941, RATIO=IMG_W/IMG_H, FR=290/480;  // photo size, sprite frame aspect
+
+/* ---------- INTRO: stage = photo scaled to "cover", door kept in view ---------- */
+const stage=$('#stage'), walker=$('#walker');
+let L={};
+function layoutIntro(){
+  const vw=innerWidth, vh=innerHeight;
+  const s=Math.max(vw/IMG_W, vh/IMG_H), W=IMG_W*s, H=IMG_H*s;
+  const left=Math.min(0,Math.max(vw-W, vw*0.5-0.80*W)), top=(vh-H)/2;
+  Object.assign(stage.style,{width:W+'px',height:H+'px',left:left+'px',top:top+'px'});
+  stage.style.setProperty('--H',H+'px');
+  const wh=H*0.40, ww=wh*FR;
+  walker.style.setProperty('--wh',wh+'px'); walker.style.setProperty('--ww',ww+'px');
+  const feet=H*0.875;
+  L={W,H,left,wh,ww,
+     x0:-left-ww*1.1,           // just outside the screen on the left
+     x1:Math.min(W*0.80,Math.max(W*0.70,-left+ww*0.9))-ww/2,   // stop in front of the steps (kept on screen)
+     x2:W*0.846-ww/2,           // door
+     y:feet-wh, y2:H*0.80-wh};
+}
+function place(x,y,sc=1,op=1,instant=false){
+  if(instant)walker.style.transition='none';
+  walker.style.transform=`translate(${x}px,${y}px) scale(${sc})`;walker.style.opacity=op;
+  if(instant){walker.offsetWidth;walker.style.transition='';}
+}
+layoutIntro();
+let phase='idle';
+addEventListener('resize',()=>{layoutIntro(); if(phase==='idle')place(L.x0,L.y,1,1,true); if(phase==='arrived')place(L.x1,L.y,1,1,true)});
+
+place(L.x0,L.y,1,1,true);
+const dist=L.x1-L.x0;
+walker.style.setProperty('--walkT',Math.max(4,Math.min(8,dist/160))+'s');
+setTimeout(()=>{phase='walking';walker.classList.add('walking');place(L.x1,L.y)},500);
+walker.addEventListener('transitionend',e=>{
+  if(e.propertyName!=='transform')return;
+  if(phase==='walking'){
+    phase='arrived';walker.classList.remove('walking');
+    $('#doorSign').classList.add('show');$('#enterBtn').classList.add('show');
+  }
+});
+
+function enterDoor(){
+  if(phase!=='arrived')return;
+  phase='entering';
+  $('#enterBtn').classList.remove('show');$('#doorSign').classList.remove('show');
+  stage.classList.add('opened');                       // door opens
+  setTimeout(()=>{walker.classList.add('enter','walking');place(L.x2,L.y2,.62,0)},1000);
+  setTimeout(()=>show('room'),3200);
+}
+$('#enterBtn').addEventListener('click',enterDoor);
+$('#doorSign').addEventListener('click',enterDoor);
+
+/* ---------- QUIZ ---------- */
+const ribbon=$('#ribbon'), hero=$('#hero');
+ribbon.style.width=SCENES*100+'vw';
+ribbon.innerHTML=Array.from({length:SCENES},(_,i)=>`<div class="tile${i%2?' m':''}"></div>`).join('');
+function layoutHero(){
+  const vw=innerWidth, vh=innerHeight, s=Math.max(vw/IMG_W,vh/IMG_H), H=IMG_H*s;
+  const wh=H*0.34, ww=wh*FR;
+  hero.style.setProperty('--wh',wh+'px'); hero.style.setProperty('--ww',ww+'px');
+  hero.style.left=Math.max(8,vw*0.08)+'px';
+  hero.style.top=(vh-H*0.135-wh)+'px';
+}
+layoutHero(); addEventListener('resize',layoutHero);
+
+let qi=0;
+function moveTo(i){
+  ribbon.style.transform=`translateX(${-i*100}vw)`;
+  hero.classList.add('walking');
+  setTimeout(()=>hero.classList.remove('walking'),2200);
+}
+function renderQ(){
+  const card=$('#qcard'), q=QUESTIONS[qi];
+  card.className='qcard';
+  card.innerHTML=`<div class="qmeta">Sual ${qi+1} / ${N}</div>
+    <div class="bar"><i style="width:${(qi/N)*100}%"></i></div>
+    <div class="qtext">${q.t}</div>
+    <div class="opts">${q.o.map((o,j)=>`<button class="opt" data-v="${j}">${o}</button>`).join('')}</div>`;
+  requestAnimationFrame(()=>{card.querySelector('.bar i').style.width=((qi+1)/N*100)+'%'});
+  card.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>pick(b),{once:true}));
+}
+function pick(btn){
+  btn.classList.add('sel'); answers[qi]=+btn.dataset.v;
+  const card=$('#qcard');
+  card.querySelectorAll('.opt').forEach(b=>b.style.pointerEvents='none');
+  setTimeout(()=>{
+    card.classList.add('out'); qi++; moveTo(qi);
+    setTimeout(()=>{ qi<N ? renderQ() : renderEnd() },1900);
+  },380);
+}
+function renderEnd(){
+  const card=$('#qcard');
+  card.className='qcard end';
+  card.innerHTML=`<h2>Təşəkkür edirik!</h2>
+    <p>Test versiyası: nəticə və əlaqə mərhələsi hələ əlavə olunmayıb.</p>
+    <button class="btn" id="restart">Yenidən başla</button>`;
+  $('#restart').addEventListener('click',()=>{qi=0;answers.length=0;card.classList.add('out');moveTo(0);setTimeout(renderQ,1900)});
+}
+$('#startBtn').addEventListener('click',()=>{show('quiz');qi=0;renderQ()});
+</script>
+</body>
+</html>
