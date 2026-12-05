@@ -41,7 +41,7 @@ body{font-family:'Nunito',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;col
 .sign.show{opacity:1;pointer-events:auto;animation:pulse 1.7s ease-in-out infinite}
 @keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.07)}}
 .sprite.stand{animation:none;background-position:100% 0}
-.sprite.back{background-image:url(walk-back.png);width:var(--wbw);height:var(--wbh);opacity:0;transition:opacity .35s}
+.sprite.back{background-image:url(walk-back.png);width:var(--wbw);height:var(--wbh);opacity:1;transition:opacity .35s}
 .sprite.back.stand{animation:none;background-image:url(back-stand.png);background-size:100% 100%;background-position:0 0}
 #stage img.ovl{opacity:0;transition:none;pointer-events:none;clip-path:polygon(evenodd,0 0,100% 0,100% 76%,0 76%,0 0,76.3% 30.25%,87.9% 30.25%,87.9% 76%,76.3% 76%,76.3% 30.25%)}
 #stage.wall img.ovl{opacity:1}
@@ -93,7 +93,6 @@ body{font-family:'Nunito',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;col
   <div id="stage">
     <img class="bg" src="intro-closed.jpg" alt="Pozitiv Psixologiya Mərkəzi binası">
     <img class="bg open" src="intro-open.jpg" alt="">
-    <div class="sprite stand" id="walker" role="img" aria-label="Valideyn və uşaq mərkəzə gedir"></div>
     <div class="sprite back stand" id="walkerB"></div>
     <img class="bg ovl" src="intro-open.jpg" alt="">
     <button class="sign" id="doorSign">İlkin konsultasiya üçün daxil olun</button>
@@ -131,7 +130,7 @@ function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.to
 const IMG_W=1672, IMG_H=941, RATIO=IMG_W/IMG_H, FR=290/480;  // photo size, sprite frame aspect
 
 /* ---------- INTRO: stage = photo scaled to "cover", door kept in view ---------- */
-const stage=$('#stage'), walker=$('#walker'), wb=$('#walkerB');
+const stage=$('#stage'), wb=$('#walkerB');
 let L={};
 function layoutIntro(){
   const vw=innerWidth, vh=innerHeight;
@@ -140,7 +139,6 @@ function layoutIntro(){
   Object.assign(stage.style,{width:W+'px',height:H+'px',left:left+'px',top:top+'px'});
   stage.style.setProperty('--H',H+'px');
   const wh=H*0.40, ww=wh*FR;
-  walker.style.setProperty('--wh',wh+'px'); walker.style.setProperty('--ww',ww+'px');
   const feet=H*0.875;
   const wbh=wh, wbw=wh*322/500;
   wb.style.setProperty('--wbh',wbh+'px'); wb.style.setProperty('--wbw',wbw+'px');
@@ -158,41 +156,33 @@ function place(x,y,sc=1,op=1,instant=false){
 }
 layoutIntro();
 let phase='arrived';
-addEventListener('resize',()=>{layoutIntro();place(L.x1,L.y,1,1,true)});
-place(L.x1,L.y,1,1,true);                       // already standing next to the door
-setTimeout(()=>{$('#doorSign').classList.add('show');$('#enterBtn').classList.add('show')},700);
-
+wb.setAttribute('role','img');wb.setAttribute('aria-label','Valideyn və uşaq mərkəzin qapısı önündə');
 function placeB(cx,feet,sc,op,instant){
   if(instant)wb.style.transition='none';
   wb.style.transform=`translate(${cx-L.wbw/2}px,${feet-L.wbh}px) scale(${sc})`;
   if(op!==undefined)wb.style.opacity=op;
   if(instant){wb.offsetWidth;wb.style.transition='';}
 }
+addEventListener('resize',()=>{layoutIntro(); if(phase==='arrived')placeB(L.cx,L.yF,1,1,true)});
+placeB(L.cx,L.yF,1,1,true);                     // from the first moment: standing at the door, seen from behind
+setTimeout(()=>{$('#doorSign').classList.add('show');$('#enterBtn').classList.add('show')},700);
+
 function enterDoor(){
   if(phase!=='arrived')return;
   phase='entering';
   $('#enterBtn').classList.remove('show');$('#doorSign').classList.remove('show');
   stage.classList.add('opened');                                   // 0s: door opens
-  setTimeout(()=>{                                                  // 1s: walk to the door (side view)
-    walker.classList.remove('stand');walker.classList.add('walking');
-    walker.style.transition='transform 1.8s linear';place(L.xT,L.y);
-  },1000);
-  setTimeout(()=>{                                                  // 2.9s: turn toward the door
-    walker.classList.remove('walking');walker.classList.add('stand');
-    walker.style.transition='opacity .35s';walker.style.opacity=0;
-    placeB(L.cx,L.yF,1,0,true);wb.style.opacity=1;
-  },2900);
-  setTimeout(()=>{                                                  // 3.6s: climb the steps (back view)
+  setTimeout(()=>{                                                  // 0.9s: climb the steps (back view)
     wb.classList.remove('stand');wb.classList.add('walking');
     wb.style.transition='transform 2.6s linear';placeB(L.cx,L.yA,.82);
-  },3600);
-  setTimeout(()=>{                                                  // 6.2s: through the doorway, wall hides the edges
+  },900);
+  setTimeout(()=>{                                                  // 3.5s: through the doorway, wall hides the edges
     stage.classList.add('wall');
     wb.style.transition='transform 2.6s linear,opacity 1.1s ease-in 1.5s,filter 2.6s linear';
     wb.style.filter='brightness(.7)';
     placeB(L.cx,L.yB,.5,0);
-  },6200);
-  setTimeout(()=>{show('room');renderWelcome()},8600);
+  },3500);
+  setTimeout(()=>{show('room');renderWelcome()},5900);
 }
 $('#enterBtn').addEventListener('click',enterDoor);
 $('#doorSign').addEventListener('click',enterDoor);
